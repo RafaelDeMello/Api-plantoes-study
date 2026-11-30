@@ -12,7 +12,6 @@ app.listen(port, () => {
     console.log(`APP rodando na porta: ${port}`)
 });
 
-
 const plantoes = [
     { id: "1", setor: "UTI", data: "19/02/2026", medico: "Rafael" },
     { id: "2", setor: "PA", data: "10/02/2026", medico: "Fulano1" },
@@ -28,6 +27,20 @@ app.get("/plantoes", (req, res) => {
        return res.status(200).json(filtrados)
     };
 });
+
+app.get("/plantoes/:id", (req, res) => {
+     const id = req.params.id
+     const idFiltrados = plantoes.find((plantao) => plantao.id === id);
+     if(idFiltrados === undefined){
+       return res.status(404).json("Id do plantao nao encontrado!");
+     };
+     return res.status(200).json(idFiltrados);
+    });
+
+app.post("/platoes", (req, res) => {
+    
+})
+
 
 
 
