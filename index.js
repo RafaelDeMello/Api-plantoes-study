@@ -1,47 +1,21 @@
-const express = require("express");
+import express from "express"
+
 const app = express();
 const port = 3000;
 
 app.use(express.json());
 
+const plantoes = [
+    { id: "1", medico: "Rafael",  setor: "UTI", data: "2026-12-01" },
+    { id: "2", medico: "Andressa", setor: "PA", data: "2026-12-01" },
+    { id: "3", medico: "Tommy", setor: "UTI", data: "2026-12-02" }
+];
+
 app.get("/", (req, res) => {
-    res.status(200).json({ ok: true })
+    res.status(200).json({status: "OK", message: "Hello World!"})
 });
 
 app.listen(port, () => {
-    console.log(`APP rodando na porta: ${port}`)
-});
+    console.log(`App ouvindo na porta: ${port}`);
 
-const plantoes = [
-    { id: "1", setor: "UTI", data: "19/02/2026", medico: "Rafael" },
-    { id: "2", setor: "PA", data: "10/02/2026", medico: "Fulano1" },
-    { id: "3", setor: "PEDI", data: "11/02/2026", medico: "Fulano2" }
-];
-
-app.get("/plantoes", (req, res) => {
-    const setor = req.query.setor
-    if(setor === undefined){
-       return res.status(200).json({plantoes})
-    } else {
-       const filtrados = plantoes.filter((plantao) => plantao.setor === setor);
-       return res.status(200).json(filtrados)
-    };
-});
-
-app.get("/plantoes/:id", (req, res) => {
-     const id = req.params.id
-     const idFiltrados = plantoes.find((plantao) => plantao.id === id);
-     if(idFiltrados === undefined){
-       return res.status(404).json("Id do plantao nao encontrado!");
-     };
-     return res.status(200).json(idFiltrados);
-    });
-
-app.post("/platoes", (req, res) => {
-    
 })
-
-
-
-
-
