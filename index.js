@@ -12,23 +12,21 @@ const plantoes = [
     { id: "5", setor: "UTI", data: "2026-12-31", medico: "Andressa"},
 ]
 
+const pacientes = [
+    { id: "1", nome: "Marcus", plano: "SUS", cidade: "SantaRosa" },
+    { id: "2", nome: "Rafael", plano: "UNIMED", cidade: "SantaMaria" },
+    { id: "3", nome: "Andressa", plano: "UNIMED", cidade: "SantaRosa" },
+    { id: "4", nome: "Anderson", plano: "CAUZZO", cidade: "SantaMaria" },
+    { id: "5", nome: "Beatriz", plano: "IPE", cidade: "SantaRosa" }
+    
+];
+
 app.get("/", (req, res) => {
     res.status(200).json({ Message: "App funcionando!"})
 });
 
 app.get("/plantoes", (req, res) =>{
-    const setor = req.query.setor
-    const data = req.query.data
-    
-    if(setor !== undefined){
-       const setorFilter = plantoes.filter((p) => p.setor.toLowerCase() === setor.toLowerCase());
-       return res.status(200).json(setorFilter);
-    } 
-    if(data !== undefined){
-       const datafilter = plantoes.filter((p) => p.data === data);
-       return res.status(200).json(datafilter);
-    }
-     return res.status(200).json(plantoes);
+    return res.status(200).json(plantoes);
 })
 
 app.get("/plantoes/:id", (req, res) => {
@@ -43,7 +41,7 @@ app.get("/plantoes/:id", (req, res) => {
 app.get("/medicos/:nome/plantoes", (req, res) => {
     const nome = req.params.nome
     const medicos = plantoes.filter((p) => p.medico.toLowerCase() === nome.toLowerCase())
-    res.status(200).json(medicos)
+    return res.status(200).json(medicos)
 });
 
 app.get("/plantoes/:id/medico", (req, res) => {
@@ -55,6 +53,38 @@ app.get("/plantoes/:id/medico", (req, res) => {
     return res.status(200).json({ medico: name.medico});
 })
 
+app.get("/pacientes", (req, res) => {
+    const plano = req.query.plano;
+    if(plano === undefined){
+       return res.status(200).json(pacientes);
+    }
+    const planoFiltado = pacientes.filter((p) => p.plano.toUpperCase() === plano.toLocaleUpperCase());
+    return res.status(200).json(planoFiltado);
+})
+
+app.get("/pacientes/:id", (req, res) => {
+    const id = req.params.id
+    const findId = pacientes.find((p) => p.id === id);
+    if(findId === undefined){
+       return res.status(404).json({erro: "Paciente nao encontrado!"});
+    }
+    return res.status(200).json(findId);
+})
+app.get("/pacientes/:id/plano", (req, res) => {
+    const id = req.params.id
+    const findId = pacientes.find((p) => p.id === id);
+    if(findId === undefined){
+       return res.status(404).json({erro: "Paciente nao encontrado!"});
+    }
+    return res.status(200).json({plano: findId.plano});
+})
+app.get("/planos/:plano/pacientes", (req, res) => {
+    const plano = req.params.plano
+    const planos = pacientes.filter((p) => p.plano.toUpperCase() === plano.toUpperCase());
+    return res.status(200).json(planos);
+})
+
+
 app.listen(port, () => {
-       console.log(`App rodando na porta: ${port}`)
+       console.log(`App rodando na porta: ${port}`);
 });
