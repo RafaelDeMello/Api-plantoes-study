@@ -26,6 +26,7 @@ app.get("/", (req, res) => {
 });
 
 app.get("/plantoes", (req, res) =>{
+
     return res.status(200).json(plantoes);
 })
 
@@ -55,11 +56,18 @@ app.get("/plantoes/:id/medico", (req, res) => {
 
 app.get("/pacientes", (req, res) => {
     const plano = req.query.plano;
-    if(plano === undefined){
-       return res.status(200).json(pacientes);
+    const cidade = req.query.cidade;
+    
+    let pac = pacientes;
+    
+    if(plano){
+        pac = pac.filter((p) => p.plano.toUpperCase() === plano.toUpperCase());
     }
-    const planoFiltado = pacientes.filter((p) => p.plano.toUpperCase() === plano.toLocaleUpperCase());
-    return res.status(200).json(planoFiltado);
+    if(cidade){
+        pac = pac.filter((p) => p.cidade.toUpperCase() === cidade.toUpperCase());
+    }
+    
+    return res.status(200).json(pac)
 })
 
 app.get("/pacientes/:id", (req, res) => {
