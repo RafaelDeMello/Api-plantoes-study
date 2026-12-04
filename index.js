@@ -92,6 +92,48 @@ app.get("/planos/:plano/pacientes", (req, res) => {
     return res.status(200).json(planos);
 })
 
+app.get("/clinicas/:clinica/medicos/:medico", (req, res) => {
+    const clinica = req.params.clinica;
+    const medico = req.params.medico;
+    
+    return res.status(200).json({clinica: clinica, medico: medico});
+})
+
+app.get("/espelho", (req, res) => {
+    const metodo = req.method;
+    const caminho = req.path;
+    const q = req.query
+    const tipoDoAtivo = typeof req.query.ativo;
+
+    return res.status(200).json({metodo: metodo, caminho: caminho, query: q, tipo: tipoDoAtivo});
+})
+
+app.post("/exames", (req, res) => {
+    const received = req.body;
+    if(!received){
+        return res.status(400).json({Erro: "Nao existe body."});
+    }
+    const typeOfYear = typeof req.body.idade;
+    return res.status(201).json({Recebido: received, TipoIdade: typeOfYear});
+})
+
+app.get("/protegida", (req, res) => {
+    const autorizacao = req.headers.authorization
+    if(autorizacao === "Bearer abc123"){
+        return res.status(200).json({ ok: true });    
+    } else {
+        return res.status(401).json({ erro: 'não autorizado' });
+    }
+
+})
+
+// if(!autorizacao || autorizacao !== "abc123"){
+//    return res.status(401).json({ erro: 'não autorizado' });
+// }
+// if(autorizacao === "abc123"){
+//   return res.status(200).json({ ok: true });   
+// }
+
 
 app.listen(port, () => {
        console.log(`App rodando na porta: ${port}`);
