@@ -1,7 +1,7 @@
 import express, { json } from 'express';
 
 const app = express();
-const port = 3000
+const port = 3001
 app.use(express.json());
 
 const plantoes = [
@@ -26,8 +26,24 @@ app.get("/", (req, res) => {
 });
 
 app.get("/plantoes", (req, res) =>{
-
-    return res.status(200).json(plantoes);
+    const sector = req.query.setor;
+    const medic = req.query.medico;
+    const dat = req.query.data;
+    let filtroP = plantoes
+    if(sector){
+      filtroP = filtroP.filter((p) => p.setor.toUpperCase() === sector.toUpperCase())
+    }
+    if(medic){
+      filtroP = filtroP.filter((p) => p.medico.toUpperCase() === medic.toUpperCase())
+    }
+    if(dat){
+        filtroP = filtroP.filter((p) => p.data === dat);
+    }
+    if(filtroP.length === 0){
+        return res.status(200).json("Nao ha registros pra essa busca!");
+    }
+    
+    return res.status(200).json(filtroP);
 })
 
 app.get("/plantoes/:id", (req, res) => {
