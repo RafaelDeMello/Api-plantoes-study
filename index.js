@@ -1,7 +1,7 @@
 import express, { json } from 'express';
 
 const app = express();
-const port = 3001
+const port = 3000
 app.use(express.json());
 
 const plantoes = [
@@ -39,20 +39,32 @@ app.get("/plantoes", (req, res) =>{
     if(dat){
         filtroP = filtroP.filter((p) => p.data === dat);
     }
-    if(filtroP.length === 0){
-        return res.status(200).json("Nao ha registros pra essa busca!");
-    }
-    
+
     return res.status(200).json(filtroP);
 })
 
 app.get("/plantoes/:id", (req, res) => {
-    const id = req.params.plantoes;
-    const findID = plantoes.find((p) => p.id === id);
-    if(findID === undefined){
-        return res.status(404).json({ erro: "Plantao nao encontrado!"});
+    const id = req.params.id;
+    const idFind = plantoes.find((p) => p.id === id);
+    if(idFind === undefined){
+        return res.status(404).json({ erro: "plantão não encontrado" });
+    }
+    return res.status(200).json(idFind)
+})
+
+app.post("/plantoes", (req, res) => {
+    const received = req.body;
+    if(!received){
+      return res.status(400).json({ erro: "Dados no body faltando!"}) 
+    }
+    const {setor, medico, data} = req.body;
+    if(!setor || !medico || !data){
+      return res.status(400).json({ erro: "Dados no body faltando!"})
     };
-    return res.status(200).json(findID);
+    const newPlantao = {id: String(plantoes.length + 1), setor: setor, data: data, medico: medico};
+    plantoes.push(newPlantao);
+    return (res.status(201).json(newPlantao));
+
 })
 
 app.get("/medicos/:nome/plantoes", (req, res) => {
