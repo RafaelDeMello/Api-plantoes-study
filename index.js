@@ -21,6 +21,7 @@ const pacientes = [
     
 ];
 
+
 app.get("/", (req, res) => {
     res.status(200).json({ Message: "App funcionando!"})
 });
@@ -106,14 +107,33 @@ app.get("/pacientes/:id", (req, res) => {
     }
     return res.status(200).json(findId);
 })
-app.get("/pacientes/:id/plano", (req, res) => {
+app.get("/pacientes/:id/resumo", (req, res) => {
     const id = req.params.id
     const findId = pacientes.find((p) => p.id === id);
     if(findId === undefined){
        return res.status(404).json({erro: "Paciente nao encontrado!"});
     }
-    return res.status(200).json({plano: findId.plano});
+    return res.status(200).json({nome: findId.nome, plano: findId.plano});
 })
+
+app.post("/pacientes", (req, res) => {
+     const received = req.body
+     if(!received){
+        return res.status(400).json({ erro: "Erro, falta componentes ou o body completo!"});
+     };
+     const {nome, plano, cidade} = req.body;
+     const verficacao = [nome , plano, cidade]
+     if(!nome || !plano || !cidade){
+        return res.status(400).json({ erro: "Erro, falta componentes!"});
+     };
+     if(!verficacao.every((p) => typeof p === "string")){
+       return res.status(400).json({ erro: "Erro, tipagem de componentes nao aceita!"});
+     };
+     const newPaciente = {id: (pacientes.length + 1).toString(), nome: nome, plano: plano.toUpperCase(), cidade: cidade}
+     pacientes.push(newPaciente);
+     return res.status(201).json(newPaciente);
+})
+
 app.get("/planos/:plano/pacientes", (req, res) => {
     const plano = req.params.plano
     const planos = pacientes.filter((p) => p.plano.toUpperCase() === plano.toUpperCase());
