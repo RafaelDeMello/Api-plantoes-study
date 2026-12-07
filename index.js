@@ -175,12 +175,20 @@ app.get("/protegida", (req, res) => {
 
 })
 
-// if(!autorizacao || autorizacao !== "abc123"){
-//    return res.status(401).json({ erro: 'não autorizado' });
-// }
-// if(autorizacao === "abc123"){
-//   return res.status(200).json({ ok: true });   
-// }
+
+
+app.post('/consultas', (req, res) => {
+  if (!req.body) {
+    return res.status(400).json({ erro: 'body obrigatório' })
+  }
+  const { pacienteId, data} = req.body
+  const paciente = pacientes.find((p) => p.id === pacienteId)
+  if (!paciente) {
+    return res.status(404).json({ erro: 'paciente não encontrado' })
+  }
+  return res.status(201).json({ paciente: paciente.nome, data: data })
+})
+
 
 
 app.listen(port, () => {
