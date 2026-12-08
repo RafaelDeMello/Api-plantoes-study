@@ -190,6 +190,34 @@ app.post('/consultas', (req, res) => {
 })
 
 
+app.get("/exp/json", (req, res) => {
+   return res.status(200).json({ ok: true })
+})
+
+app.post("/exp/pacientes", (req, res) => {
+   const id = "99"
+   const location = "/pacientes/99"
+   return res.status(201).location(location).json({id: id})    
+})
+
+app.delete("/exp/item", (req, res) => {
+  return res.status(204).json({ apagado: true });
+})
+
+app.get("/exp/travado", (req, res) => {
+    return res.status(500)
+})
+
+app.get("/exp/duplicado", (req, res) => {
+    res.status(201)
+    res.status(404).json({ teste: true });
+})
+
+app.get("/exp/encadeado", (req, res) => {
+   const st1 = res.status(202);
+   console.log(st1 === res);
+   res.json({ mesmo: true });
+})
 
 app.listen(port, () => {
        console.log(`App rodando na porta: ${port}`);
