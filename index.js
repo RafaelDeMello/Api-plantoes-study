@@ -21,6 +21,7 @@ const pacientes = [
     
 ];
 
+let somaId = 5
 
 app.get("/", (req, res) => {
     res.status(200).json({ Message: "App funcionando!"})
@@ -40,7 +41,7 @@ app.get("/plantoes", (req, res) =>{
     if(dat){
         filtroP = filtroP.filter((p) => p.data === dat);
     }
-
+      
     return res.status(200).json(filtroP);
 })
 
@@ -62,7 +63,9 @@ app.post("/plantoes", (req, res) => {
     if(!setor || !medico || !data){
       return res.status(400).json({ erro: "Dados no body faltando!"})
     };
-    const newPlantao = {id: String(plantoes.length + 1), setor: setor, data: data, medico: medico};
+    somaId = somaId + 1
+    const newPlantao = {id: String(somaId), setor: setor, data: data, medico: medico};
+    console.log(somaId)
     plantoes.push(newPlantao);
     return (res.status(201).json(newPlantao));
 
@@ -129,10 +132,61 @@ app.post("/pacientes", (req, res) => {
      if(!verficacao.every((p) => typeof p === "string")){
        return res.status(400).json({ erro: "Erro, tipagem de componentes nao aceita!"});
      };
-     const newPaciente = {id: (pacientes.length + 1).toString(), nome: nome, plano: plano.toUpperCase(), cidade: cidade}
+     somaId = somaId + 1
+     console.log(somaId)
+     const newPaciente = {id: String(somaId), nome: nome, plano: plano.toUpperCase(), cidade: cidade}
      pacientes.push(newPaciente);
      return res.status(201).json(newPaciente);
 })
+
+app.patch("/pacientes/:id", (req, res) => {
+    if(!req.body){
+       return res.status(400).json({erro: "Faltando Body!"});
+    };
+    const id = req.params.id;
+    const name = req.body.nome;
+    const plan = req.body.plano;
+    const city = req.body.cidade;
+    const verificacao = [name, plan, city];
+
+    if(verificacao.every((p) => p === undefined)){
+      return res.status(400).json({erro: "envie pelo menos um campo: nome, plano ou cidade!"});
+    }
+
+    if(verificacao.some((i) => i !== undefined && typeof i !== "string")){
+       return res.status(400).json({erro: "Campos enviados devem ser string!"});
+    };
+    const index = pacientes.findIndex(i => i.id === id);
+    if(index === -1){
+        return res.status(404).json({erro: "Paciente nao encontrado!"});
+    }
+    const p = pacientes[index]
+    if(name !== undefined){
+        p.nome = name
+    }
+    if(plan !== undefined){
+        p.plano = plan.toUpperCase()
+    }
+    if(city !== undefined){
+        p.cidade = city
+    };
+
+    return res.status(200).json(p);
+
+})
+
+app.delete("/pacientes/:id", (req, res) => {
+    const id = req.params.id;
+    const index = pacientes.findIndex(i => i.id === id);
+    if(index === -1){
+        return res.status(404).json({erro: "Paciente nao encontrado"})
+    };
+    pacientes.splice(index, 1)
+    return res.status(204).end();
+})
+
+
+
 
 app.get("/planos/:plano/pacientes", (req, res) => {
     const plano = req.params.plano
@@ -177,6 +231,9 @@ app.get("/protegida", (req, res) => {
 
 
 
+
+
+
 app.post('/consultas', (req, res) => {
   if (!req.body) {
     return res.status(400).json({ erro: 'body obrigatório' })
@@ -188,6 +245,9 @@ app.post('/consultas', (req, res) => {
   }
   return res.status(201).json({ paciente: paciente.nome, data: data })
 })
+
+
+
 
 
 app.get("/exp/json", (req, res) => {
@@ -218,6 +278,8 @@ app.get("/exp/encadeado", (req, res) => {
    console.log(st1 === res);
    res.json({ mesmo: true });
 })
+
+
 
 app.listen(port, () => {
        console.log(`App rodando na porta: ${port}`);
