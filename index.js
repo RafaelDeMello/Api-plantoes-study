@@ -21,11 +21,22 @@ const pacientes = [
     
 ];
 
+const medicos = [
+  { id: '1', nome: 'Ana Souza', crm: '1001', especialidade: 'CARDIOLOGIA', ativo: true },
+  { id: '2', nome: 'Bruno Lima', crm: '1002', especialidade: 'PEDIATRIA', ativo: true },
+  { id: '3', nome: 'Carla Dias', crm: '1003', especialidade: 'CARDIOLOGIA', ativo: false },
+]
+
 let somaId = 5
 
 app.get("/", (req, res) => {
     res.status(200).json({ Message: "App funcionando!"})
 });
+
+app.get("/medicos", (req, res) => {
+
+})
+
 
 app.get("/plantoes", (req, res) =>{
     const sector = req.query.setor;
