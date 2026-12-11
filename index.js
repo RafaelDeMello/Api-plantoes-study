@@ -28,6 +28,7 @@ const medicos = [
 ]
 
 let somaId = 5
+let somaIdMed = 3
 
 app.get("/", (req, res) => {
     res.status(200).json({ Message: "App funcionando!"})
@@ -63,23 +64,55 @@ app.get("/medicos/:id", (req, res) => {
 })
 
 app.post("/medicos", (req, res) => {
-    
-})
+    if(!req.body){
+        return res.status(400).json({erro: "Faltando Body!"})
+    };
+    const {nome, crm, especialidade, ativo} = req.body;
+    console.log("1 ",ativo)
+    console.log("Tipo de ativo em 1: ",typeof ativo)
+    let ativoBoolean = ativo
+    console.log("-----------------")
+    console.log(ativoBoolean)
+    console.log(typeof ativoBoolean)
+    console.log("-----------------")
+    if(ativoBoolean === undefined){
+        ativoBoolean = true
+        console.log("opa")
+    }
+    console.log("Veio ativo, o valor dele é: ",ativoBoolean, " E o tipo é: ",typeof ativoBoolean);
+    if(typeof ativoBoolean === "string"){
+        return res.status(400).json({erro: "Ativo é string"})
+    }
+    console.log("Veio crm, o numero dele é:",crm)
+    if(crm){
+      const crmId = medicos.some((i) => i.crm === crm);
+      if(crmId === true){
+        return res.status(409).json({erro: "Crm repetido!"})
+      }
+    }
+    if(!nome|| !crm || !especialidade || typeof nome !== "string" ||typeof crm !== "string" || typeof especialidade !== "string"){
+       return res.status(400).json({erro: "Faltando campo ou tipo inválido."});
+    };
+    somaIdMed = somaIdMed + 1;
+    const newMedico = {id: String(somaIdMed), nome: nome, crm: crm, especialidade: especialidade.toUpperCase(), ativo: ativoBoolean}
+    medicos.push(newMedico);
+    return res.status(201).json(newMedico);
+});
 
 app.get("/plantoes", (req, res) =>{
     const sector = req.query.setor;
     const medic = req.query.medico;
     const dat = req.query.data;
-    let filtroP = plantoes
+    let filtroP = plantoes;
     if(sector){
-      filtroP = filtroP.filter((p) => p.setor.toUpperCase() === sector.toUpperCase())
-    }
+      filtroP = filtroP.filter((p) => p.setor.toUpperCase() === sector.toUpperCase());
+    };
     if(medic){
-      filtroP = filtroP.filter((p) => p.medico.toUpperCase() === medic.toUpperCase())
-    }
+      filtroP = filtroP.filter((p) => p.medico.toUpperCase() === medic.toUpperCase());
+    };
     if(dat){
         filtroP = filtroP.filter((p) => p.data === dat);
-    }
+    };
       
     return res.status(200).json(filtroP);
 })
