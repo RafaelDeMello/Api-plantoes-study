@@ -1,0 +1,25 @@
+# ==================================================
+# MÉDICOS
+# ==================================================
+
+# --- GET /medicos (filtros opcionais: especialidade e ativo) ---
+
+# 1. Sem filtro
+# Deveria: 200 com os 3 médicos (ids 1, 2 e 3)
+curl.exe "http://localhost:3000/medicos"
+
+# 2. Filtro por especialidade (em minúsculo)
+# Deveria: 200 com os ids 1 e 3
+curl.exe "http://localhost:3000/medicos?especialidade=cardiologia"
+
+# 3. Filtro por ativo
+# Deveria: 200 com os ids 1 e 2
+curl.exe "http://localhost:3000/medicos?ativo=true"
+
+# 4. Os dois filtros juntos
+# Deveria: 200 só com o id 3
+curl.exe "http://localhost:3000/medicos?especialidade=cardiologia&ativo=false"
+
+# 5. Valor inválido para ativo
+# Deveria: 400 (ativo só aceita true ou false)
+curl.exe "http://localhost:3000/medicos?ativo=talvez"
