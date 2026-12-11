@@ -1,4 +1,4 @@
-import express, { json } from 'express';
+import express from 'express';
 
 const app = express();
 const port = 3000
@@ -51,9 +51,20 @@ app.get("/medicos", (req, res) => {
         medicosF = medicosF.filter((f) => f.ativo === ativoBoolean);
     }
     return res.status(200).json(medicosF);
-
 })
 
+app.get("/medicos/:id", (req, res) => {
+    const id = req.params.id;
+    const medico = medicos.find((m) => m.id === id);
+    if(medico === undefined){
+        return res.status(404).json({erro: "Medico nao encontrado!"});
+    };
+    return res.status(200).json(medico);
+})
+
+app.post("/medicos", (req, res) => {
+    
+})
 
 app.get("/plantoes", (req, res) =>{
     const sector = req.query.setor;
