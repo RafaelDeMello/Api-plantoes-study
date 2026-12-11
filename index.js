@@ -34,6 +34,23 @@ app.get("/", (req, res) => {
 });
 
 app.get("/medicos", (req, res) => {
+    let medicosF = medicos;
+    const especialidade = req.query.especialidade;
+    const ativo = req.query.ativo
+    if(especialidade){
+        medicosF = medicosF.filter((f) => f.especialidade.toUpperCase() === especialidade.toUpperCase());
+    }
+    if(ativo){
+        console.log("1= ", ativo)
+       if(ativo !== "true" && ativo !== "false"){
+        return res.status(400).json({erro: "Ativo diferente de true ou false na query!"});
+       }
+        let ativoBoolean = ativo === "true";
+        console.log(typeof ativoBoolean);
+        console.log(ativoBoolean);
+        medicosF = medicosF.filter((f) => f.ativo === ativoBoolean);
+    }
+    return res.status(200).json(medicosF);
 
 })
 
