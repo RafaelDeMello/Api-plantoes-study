@@ -23,3 +23,25 @@ curl.exe "http://localhost:3000/medicos?especialidade=cardiologia&ativo=false"
 # 5. Valor inválido para ativo
 # Deveria: 400 (ativo só aceita true ou false)
 curl.exe "http://localhost:3000/medicos?ativo=talvez"
+
+# --- POST /medicos ---
+
+# 8. Médico válido, sem ativo
+# Deveria: 201 com { id: '4', nome: 'Davi Rocha', crm: '1004', especialidade: 'ORTOPEDIA', ativo: true }
+curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Davi Rocha\", \"crm\": \"1004\", \"especialidade\": \"ortopedia\"}'
+
+# 9. CRM repetido
+# Deveria: 409, sem criar ninguém
+curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Outro\", \"crm\": \"1004\", \"especialidade\": \"pediatria\"}'
+
+# 10. Faltando o CRM
+# Deveria: 400
+curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Eva\", \"especialidade\": \"pediatria\"}'
+
+# 11. ativo que não é booleano
+# Deveria: 400
+curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Eva\", \"crm\": \"1005\", \"especialidade\": \"pediatria\", \"ativo\": \"sim\"}'
+
+# 12. Sem body
+# Deveria: 400, sem quebrar com 500
+curl.exe -X POST "http://localhost:3000/medicos"
