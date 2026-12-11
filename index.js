@@ -80,19 +80,17 @@ app.post("/medicos", (req, res) => {
         console.log("opa")
     }
     console.log("Veio ativo, o valor dele é: ",ativoBoolean, " E o tipo é: ",typeof ativoBoolean);
-    if(typeof ativoBoolean === "string"){
-        return res.status(400).json({erro: "Ativo é string"})
-    }
-    console.log("Veio crm, o numero dele é:",crm)
-    if(crm){
-      const crmId = medicos.some((i) => i.crm === crm);
-      if(crmId === true){
-        return res.status(409).json({erro: "Crm repetido!"})
-      }
+    if(typeof ativoBoolean !== "boolean"){
+        return res.status(400).json({erro: "Ativo precisa ser boolean"})
     }
     if(!nome|| !crm || !especialidade || typeof nome !== "string" ||typeof crm !== "string" || typeof especialidade !== "string"){
        return res.status(400).json({erro: "Faltando campo ou tipo inválido."});
     };
+    console.log("Veio crm, o numero dele é:",crm)
+    const crmId = medicos.some((i) => i.crm === crm);
+    if(crmId === true){
+        return res.status(409).json({erro: "Crm repetido!"})
+    }
     somaIdMed = somaIdMed + 1;
     const newMedico = {id: String(somaIdMed), nome: nome, crm: crm, especialidade: especialidade.toUpperCase(), ativo: ativoBoolean}
     medicos.push(newMedico);
