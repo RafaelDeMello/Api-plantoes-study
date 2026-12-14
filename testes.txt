@@ -24,6 +24,18 @@ curl.exe "http://localhost:3000/medicos?especialidade=cardiologia&ativo=false"
 # Deveria: 400 (ativo só aceita true ou false)
 curl.exe "http://localhost:3000/medicos?ativo=talvez"
 
+# --- GET /medicos/:id ---
+
+# 6. Médico que existe
+# Deveria: 200 com o Bruno (id 2)
+curl.exe "http://localhost:3000/medicos/2"
+
+# 7. Médico que não existe
+# Deveria: 404
+curl.exe "http://localhost:3000/medicos/9"
+
+# --- POST /medicos
+
 # 8. Médico válido, sem ativo
 # Deveria: 201 com { id: '4', nome: 'Davi Rocha', crm: '1004', especialidade: 'ORTOPEDIA', ativo: true }
 curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Davi Rocha\", \"crm\": \"1004\", \"especialidade\": \"ortopedia\"}'
@@ -51,3 +63,53 @@ curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/j
 # 12. Sem body
 # Deveria: 400, sem quebrar com 500
 curl.exe -X POST "http://localhost:3000/medicos"
+
+# --- PATCH /medicos/:id ---
+
+# 13. Desativar um médico
+# Deveria: 200 com a Ana com ativo: false, e o resto igual
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"ativo\": false}'
+
+# 13b. Conferir que mudou na lista
+# Deveria: 200 com a Ana com ativo: false
+curl.exe "http://localhost:3000/medicos/1"
+
+# 13c. Alterar dois campos, com a especialidade em minúsculo
+# Deveria: 200 com o Bruno com nome 'Bruno L.' e especialidade 'NEUROLOGIA', o crm e o ativo iguais
+curl.exe -X PATCH "http://localhost:3000/medicos/2" -H "Content-Type: application/json" -d '{\"nome\": \"Bruno L.\", \"especialidade\": \"neurologia\"}'
+
+# 14. Tentar mudar o CRM
+# Deveria: 400, sem alterar nada
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"crm\": \"9999\"}'
+
+# 14b. CRM junto com um campo válido
+# Deveria: 400, e o nome também NÃO pode mudar
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"nome\": \"Ana S.\", \"crm\": \"9999\"}'
+
+# 15. Tipo errado em campo de texto
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"especialidade\": 123}'
+
+# 15b. ativo como texto
+# Deveria: 400 ("false" entre aspas é texto, não booleano)
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"ativo\": \"false\"}'
+
+# 16. Body vazio
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{}'
+
+# 16b. Só campos que não existem
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"idade\": 30}'
+
+# 16c. Sem body
+# Deveria: 400, sem quebrar com 500
+curl.exe -X PATCH "http://localhost:3000/medicos/1"
+
+# 17. Médico que não existe
+# Deveria: 404
+curl.exe -X PATCH "http://localhost:3000/medicos/9" -H "Content-Type: application/json" -d '{\"ativo\": true}'
+
+# 17b. A lista depois de tudo
+# Deveria: 200 com a Ana desativada e o nome original, o Bruno com 'Bruno L.' e NEUROLOGIA, e a Carla sem mudanças
+curl.exe "http://localhost:3000/medicos"

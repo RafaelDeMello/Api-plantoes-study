@@ -97,6 +97,7 @@ app.post("/medicos", (req, res) => {
     return res.status(201).json(newMedico);
 });
 
+
 app.get("/plantoes", (req, res) =>{
     const sector = req.query.setor;
     const medic = req.query.medico;
