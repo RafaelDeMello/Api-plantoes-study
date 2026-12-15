@@ -97,6 +97,30 @@ app.post("/medicos", (req, res) => {
     return res.status(201).json(newMedico);
 });
 
+app.patch("/medicos/:id", (req, res) => {
+    const body = req.body;
+    if(!body || Object.keys(body).length === 0){
+        return res.status(400).json({erro: "Sem body ou body vazio!"});
+    };
+    const {nome, especialidade, ativo} = req.body;
+    const vericacaoString = [nome, especialidade];
+    console.log(vericacaoString);
+    const id = req.params.id;
+    const index = medicos.findIndex(i => i.id === id);
+    if(index === -1){
+        return res.status(400).json({erro: "Paciente nao encontrado!"});
+    };
+    if(vericacaoString.some((i) => i !== undefined && typeof i !== "string")){
+        return res.status(400).json({erro: "Algum dos campos: nome ou especialidade nao veio com tipagem correa!"});
+    };
+    if(especialidade !== undefined && (especialidade.trim().length === 0)){
+        console.log("Te peguei");
+    };
+    const p = medicos[index]
+    
+
+    return res.status(200).json(p)
+})
 
 app.get("/plantoes", (req, res) =>{
     const sector = req.query.setor;
