@@ -102,24 +102,50 @@ app.patch("/medicos/:id", (req, res) => {
     if(!body || Object.keys(body).length === 0){
         return res.status(400).json({erro: "Sem body ou body vazio!"});
     };
-    const {nome, especialidade, ativo} = req.body;
+    const chavesEnvidadas = Object.keys(body);
+    const chavesPermitidas = ["nome", "especialidade", "crm", "ativo"];
+    const {nome, especialidade, ativo, crm} = req.body;
     const vericacaoString = [nome, especialidade];
-    console.log(vericacaoString);
     const id = req.params.id;
     const index = medicos.findIndex(i => i.id === id);
-    if(index === -1){
-        return res.status(400).json({erro: "Paciente nao encontrado!"});
+    const p = medicos[index];
+    
+    //Condicoes e verificações.
+    if(chavesEnvidadas.some((f) => !chavesPermitidas.includes(f))){
+       return res.status(400).json({erro: "Algum ou todos os camos enviados são inválidos."});
     };
     if(vericacaoString.some((i) => i !== undefined && typeof i !== "string")){
-        return res.status(400).json({erro: "Algum dos campos: nome ou especialidade nao veio com tipagem correa!"});
+        return res.status(400).json({erro: "Algum dos campos: nome ou especialidade nao veio com tipagem correta!"});
     };
     if(especialidade !== undefined && (especialidade.trim().length === 0)){
-        console.log("Te peguei");
+        return res.status(400).json({erro: "Texto de `especialidade` veio vazio."});
     };
-    const p = medicos[index]
-    
+    if(nome !== undefined && (nome.trim().length === 0)){
+        return res.status(400).json({erro: "Texto de `nome` veio vazio."});
+    };
+    if(ativo !== undefined && typeof ativo !== "boolean"){
+        return res.status(400).json({erro: "Tipo de `ativo` é inválido."});
+    }
+    if(crm !== undefined){
+        return res.status(400).json({erro: "Campo Crm não pode ser alterado!."});
+    };
+    if(index === -1){
+        return res.status(404).json({erro: "Médico nao encontrado!"});
+    };
 
-    return res.status(200).json(p)
+
+    //Atribuicoes do novo Objeto.
+    if(especialidade !== undefined){
+        p.especialidade = especialidade.trim().toUpperCase();
+    };
+    if(nome !== undefined){
+        p.nome = nome.trim();
+    };
+    if(ativo !== undefined){
+        p.ativo = ativo;
+    };
+
+    return res.status(200).json(p);
 })
 
 app.get("/plantoes", (req, res) =>{
