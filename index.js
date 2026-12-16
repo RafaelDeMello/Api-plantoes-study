@@ -148,6 +148,17 @@ app.patch("/medicos/:id", (req, res) => {
     return res.status(200).json(p);
 })
 
+app.delete("/medicos/:id", (req, res) => {
+    const id = req.params.id;
+    const index = medicos.findIndex((i) => i.id === id);
+    if( index === -1){
+        console.log(index)
+        return res.status(404).json({erro: "Médico não existe."});
+    };
+    medicos.splice(index, 1)
+    return res.status(204).end();
+})
+
 app.get("/plantoes", (req, res) =>{
     const sector = req.query.setor;
     const medic = req.query.medico;
