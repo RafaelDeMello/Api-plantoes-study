@@ -66,7 +66,7 @@ curl.exe -X POST "http://localhost:3000/medicos"
 
 # --- PATCH /medicos/:id ---
 
-# 13. Desativar um médico
+# 13. Desativar a Ana
 # Deveria: 200 com a Ana com ativo: false, e o resto igual
 curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"ativo\": false}'
 
@@ -78,21 +78,49 @@ curl.exe "http://localhost:3000/medicos/1"
 # Deveria: 200 com o Bruno com nome 'Bruno L.' e especialidade 'NEUROLOGIA', o crm e o ativo iguais
 curl.exe -X PATCH "http://localhost:3000/medicos/2" -H "Content-Type: application/json" -d '{\"nome\": \"Bruno L.\", \"especialidade\": \"neurologia\"}'
 
+# 13d. Especialidade com espaços nas pontas
+# Deveria: 200 com a Carla com especialidade 'ORTOPEDIA'
+curl.exe -X PATCH "http://localhost:3000/medicos/3" -H "Content-Type: application/json" -d '{\"especialidade\": \"  ortopedia  \"}'
+
+# 13e. Nome com espaços nas pontas
+# Deveria: 200 com o nome da Ana guardado como 'Ana Souza', sem os espaços
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"nome\": \"  Ana Souza  \"}'
+
 # 14. Tentar mudar o CRM
 # Deveria: 400, sem alterar nada
 curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"crm\": \"9999\"}'
 
 # 14b. CRM junto com um campo válido
-# Deveria: 400, e o nome também NÃO pode mudar
+# Deveria: 400, e o nome da Ana NÃO pode mudar
 curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"nome\": \"Ana S.\", \"crm\": \"9999\"}'
 
-# 15. Tipo errado em campo de texto
+# 14c. CRM vazio
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"crm\": \"\"}'
+
+# 15. Especialidade como número
 # Deveria: 400
 curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"especialidade\": 123}'
 
 # 15b. ativo como texto
 # Deveria: 400 ("false" entre aspas é texto, não booleano)
 curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"ativo\": \"false\"}'
+
+# 15c. ativo como número
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"ativo\": 1}'
+
+# 15d. Especialidade vazia
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"especialidade\": \"\"}'
+
+# 15e. Nome só com espaços
+# Deveria: 400
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"nome\": \"   \"}'
+
+# 15f. ativo válido junto com o CRM
+# Deveria: 400, e o ativo da Ana NÃO pode mudar (continua false)
+curl.exe -X PATCH "http://localhost:3000/medicos/1" -H "Content-Type: application/json" -d '{\"ativo\": true, \"crm\": \"9999\"}'
 
 # 16. Body vazio
 # Deveria: 400
@@ -110,6 +138,37 @@ curl.exe -X PATCH "http://localhost:3000/medicos/1"
 # Deveria: 404
 curl.exe -X PATCH "http://localhost:3000/medicos/9" -H "Content-Type: application/json" -d '{\"ativo\": true}'
 
-# 17b. A lista depois de tudo
-# Deveria: 200 com a Ana desativada e o nome original, o Bruno com 'Bruno L.' e NEUROLOGIA, e a Carla sem mudanças
+# 17b. A lista depois do PATCH
+# Deveria: 200 com a Ana desativada e com o nome 'Ana Souza', o Bruno com 'Bruno L.' e NEUROLOGIA,
+# a Carla com ORTOPEDIA, e o Davi (id 4) sem mudanças
+curl.exe "http://localhost:3000/medicos"
+
+# --- DELETE /medicos/:id e contador ---
+
+# 18. Apagar o Davi, criado no teste 8
+# Deveria: 204, sem body
+curl.exe -v -X DELETE "http://localhost:3000/medicos/4"
+
+# 18b. Conferir que sumiu
+# Deveria: 404
+curl.exe "http://localhost:3000/medicos/4"
+
+# 18c. Apagar de novo
+# Deveria: 404 (o estado é o mesmo: idempotência)
+curl.exe -v -X DELETE "http://localhost:3000/medicos/4"
+
+# 18d. Médico que nunca existiu
+# Deveria: 404, e NENHUM médico pode sumir da lista
+curl.exe -v -X DELETE "http://localhost:3000/medicos/9"
+
+# 19. Criar depois de apagar
+# Deveria: 201 com o id '5', e NÃO '4'
+curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Eva Prado\", \"crm\": \"1005\", \"especialidade\": \"pediatria\"}'
+
+# 19b. O CRM do médico apagado pode ser usado de novo
+# Deveria: 201 com o id '6'
+curl.exe -X POST "http://localhost:3000/medicos" -H "Content-Type: application/json" -d '{\"nome\": \"Davi Rocha\", \"crm\": \"1004\", \"especialidade\": \"ortopedia\"}'
+
+# 20. A lista final
+# Deveria: 200 com os ids 1, 2, 3, 5 e 6, sem nenhum id repetido
 curl.exe "http://localhost:3000/medicos"
